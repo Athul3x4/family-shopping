@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shopping List</title>
+<meta name="description" content="Our family shopping list">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="gate" class="gate">
+  <img src="icons/icon-192.png" alt="" width="96" height="96">
+  <h1>Shopping List</h1>
+  <p id="gate-text">Loading…</p>
+  <div id="gate-actions"></div>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar"><h1>Shopping List</h1><button id="me" type="button"></button></div>
+    <div class="tabs" role="tablist" aria-label="Lists">
+      <button role="tab" id="tab-wish" aria-controls="panel" data-list="wish" type="button">Wishlist <span class="n"></span></button>
+      <button role="tab" id="tab-next" aria-controls="panel" data-list="next" type="button">Next day <span class="n"></span></button>
+    </div>
+  </header>
+  <main id="panel" role="tabpanel" tabindex="-1">
+    <p id="notice" class="notice" hidden></p>
+    <form id="add">
+      <input id="text" maxlength="120" autocomplete="off" enterkeyhint="done">
+      <button type="submit">Add</button>
+    </form>
+    <ul id="open"></ul>
+    <p id="empty" class="empty" hidden></p>
+    <section id="bought" hidden>
+      <div class="sub"><h2>Bought</h2><button id="clear" type="button">Clear bought</button></div>
+      <ul id="done"></ul>
+    </section>
+  </main>
+</div>
+
+<dialog id="edit" aria-labelledby="edit-title">
+  <form method="dialog">
+    <h2 id="edit-title">Edit item</h2>
+    <input id="edit-text" maxlength="120" aria-label="Item" autocomplete="off">
+    <div class="row"><button value="delete" class="danger" formnovalidate>Delete</button><span></span><button value="cancel" type="button" id="edit-cancel">Cancel</button><button value="save" class="primary" id="edit-save">Save</button></div>
+  </form>
+</dialog>
+<dialog id="account" aria-labelledby="acc-title">
+  <h2 id="acc-title"></h2><p id="acc-text"></p>
+  <div class="row"><button id="signout" class="danger" type="button"></button><span></span><button id="acc-close" type="button">Close</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"><span></span><button type="button" hidden>Undo</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

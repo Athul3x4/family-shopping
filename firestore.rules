@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function verifiedGoogle() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function memberPath() {
+      return /databases/$(database)/documents/members/$(request.auth.token.email.lower());
+    }
+    function isMember() {
+      return verifiedGoogle() && exists(memberPath());
+    }
+    function validItem(d) {
+      return d.keys().hasOnly(['text', 'list', 'done', 'by', 'doneBy', 'at'])
+        && d.keys().hasAll(['text', 'list', 'done', 'by', 'doneBy', 'at'])
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 120
+        && d.list in ['wish', 'next']
+        && d.done is bool
+        && d.by is string && d.doneBy is string && d.doneBy.size() <= 40
+        && d.at is number;
+    }
+
+    // One document per person, ID = their Gmail address, field "name".
+    // Added by hand in the Firebase console; the app can never change them.
+    match /members/{email} {
+      allow get: if verifiedGoogle() && request.auth.token.email.lower() == email;
+    }
+
+    match /items/{id} {
+      allow read, delete: if isMember();
+      // "by" may name any member, so that Undo can restore someone else's item.
+      allow create: if isMember() && validItem(request.resource.data);
+      allow update: if isMember() && validItem(request.resource.data)
+        && request.resource.data.by == resource.data.by
+        && request.resource.data.at == resource.data.at;
+    }
+  }
+}
